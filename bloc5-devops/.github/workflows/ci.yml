@@ -1,0 +1,44 @@
+name: CI Wakdo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+
+  check-back:
+    name: Verif back node
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: install
+        working-directory: bloc2-backend
+        run: npm install
+      - name: node --check entrypoint
+        working-directory: bloc2-backend
+        run: node --check index.js
+
+  build-docker:
+    name: Build images docker
+    needs: check-back
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - working-directory: bloc5-devops
+        run: docker compose build
+
+  # TODO: brancher le vrai deploy SSH quand j'aurai les secrets
+  deploy:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Deploy SSH a brancher (DEPLOY_HOST, DEPLOY_KEY)"

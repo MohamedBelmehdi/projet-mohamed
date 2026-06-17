@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Borne de commande Wakdo - composez votre menu et passez commande sans attendre.">
+    <title>Wakdo / Borne</title>
+    <link rel="icon" href="data/images/favicon.png" type="image/png">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Toastify pour les notifs (lib externe) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+</head>
+<body data-theme="dark">
+
+<header class="wk-header">
+    <div class="wk-brand">
+        <img src="data/images/logo-wakdo.png" class="wk-brand-img" alt="" onerror="this.style.display='none'">
+        <span class="wk-brand-name">WAKDO<span class="wk-brand-dot">.</span></span>
+    </div>
+    <button class="wk-cart" type="button" id="wkOpenCart" aria-label="Ouvrir le panier">
+        <span>cart</span>
+        <span class="wk-cart-count" id="wkCartCount" aria-live="polite">0</span>
+    </button>
+</header>
+
+<!-- intro : type de commande -->
+<section class="wk-splash" id="wkSplash">
+    <div class="wk-splash-inner">
+        <p class="wk-splash-meta">/ start</p>
+        <h1 class="wk-splash-title">Lancer une commande</h1>
+        <p class="wk-splash-sub">Sélectionnez votre mode de service pour accéder à la carte</p>
+        <div class="wk-splash-grid">
+            <button class="wk-splash-btn" data-mode="sur_place" aria-label="Commander sur place">
+                <span class="wk-splash-btn-tag">01</span>
+                <span class="wk-splash-btn-label">Sur place</span>
+                <span class="wk-splash-btn-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="wk-splash-btn" data-mode="emporter" aria-label="Commander à emporter">
+                <span class="wk-splash-btn-tag">02</span>
+                <span class="wk-splash-btn-label">À emporter</span>
+                <span class="wk-splash-btn-arrow" aria-hidden="true">→</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- carte -->
+<main class="wk-shell" id="wkShell" style="display:none;">
+    <nav class="wk-filters" id="wkFilters" aria-label="Catégories de produits">
+        <!-- pills inject par js -->
+    </nav>
+
+    <section class="wk-grid-wrap">
+        <div class="wk-grid-head">
+            <h2 id="wkSectionTitle">/menus</h2>
+            <span class="wk-grid-meta" id="wkSectionCount">0 article</span>
+        </div>
+        <div class="wk-grid" id="wkGrid">
+            <!-- produits via js -->
+        </div>
+    </section>
+</main>
+
+<!-- panier en panneau lateral droit -->
+<aside class="wk-cart-panel" id="wkCartPanel" aria-label="Panier">
+    <header class="wk-cart-head">
+        <h3>/cart</h3>
+        <button class="wk-cart-close" id="wkCloseCart" type="button" aria-label="Fermer le panier">×</button>
+    </header>
+    <div class="wk-cart-body" id="wkCartBody">
+        <p class="wk-cart-empty">Panier vide.</p>
+    </div>
+    <footer class="wk-cart-foot" id="wkCartFoot" style="display:none;">
+        <div class="wk-cart-line">
+            <span>total</span>
+            <span id="wkCartTotal">0,00 €</span>
+        </div>
+        <button class="wk-cart-go" id="wkProceed" type="button">Valider →</button>
+    </footer>
+</aside>
+
+<!-- compose menu -->
+<dialog class="wk-modal" id="wkMenuModal" aria-label="Composer un menu">
+    <button class="wk-modal-close" id="wkCloseMenu" type="button" aria-label="Fermer">×</button>
+    <p class="wk-modal-tag">/compose</p>
+    <h3 id="wkMenuTitle">Compose ton menu</h3>
+
+    <section class="wk-step">
+        <h4>// accompagnement <span>petite ou grande</span></h4>
+        <div class="wk-chips" id="wkChipsAccomp"></div>
+    </section>
+
+    <section class="wk-step">
+        <h4>// boisson <span>petite ou grande</span></h4>
+        <div class="wk-chips" id="wkChipsBoisson"></div>
+    </section>
+
+    <section class="wk-step">
+        <h4>// sauce</h4>
+        <div class="wk-chips" id="wkChipsSauce"></div>
+    </section>
+
+    <button class="wk-modal-go" id="wkFinishMenu" type="button">Ajouter au cart</button>
+</dialog>
+
+<!-- saisie numero -->
+<div class="wk-validate" id="wkValidate" style="display:none;">
+    <div class="wk-validate-card">
+        <p class="wk-validate-tag">/ retrait</p>
+        <h2>Indique ton numéro</h2>
+        <p class="wk-validate-sub">Identifiant à présenter au comptoir</p>
+        <label for="wkInputNum" class="wk-sr-only">Numéro de retrait</label>
+        <input type="number" id="wkInputNum" class="wk-validate-input" placeholder="42" min="1" max="999">
+        <p class="wk-validate-err" id="wkValidateErr" style="display:none;">numéro invalide.</p>
+        <div class="wk-validate-recap" id="wkValidateRecap"></div>
+        <div class="wk-validate-actions">
+            <button class="wk-btn-ghost" id="wkBackCart" type="button">← retour</button>
+            <button class="wk-btn-lime" id="wkSend" type="button">confirmer</button>
+        </div>
+    </div>
+</div>
+
+<!-- ticket -->
+<div class="wk-receipt" id="wkReceipt" style="display:none;">
+    <div class="wk-receipt-card">
+        <p class="wk-receipt-tag">/ ok</p>
+        <h2 class="wk-receipt-title">Commande reçue</h2>
+        <div class="wk-receipt-num">
+            <span class="wk-receipt-label">numéro</span>
+            <span class="wk-receipt-big" id="wkReceiptNum"></span>
+        </div>
+        <p class="wk-receipt-mode" id="wkReceiptMode"></p>
+        <ul class="wk-receipt-lines" id="wkReceiptLines"></ul>
+        <p class="wk-receipt-total" id="wkReceiptTotal"></p>
+        <p class="wk-receipt-wait">attente estimée : <strong id="wkReceiptWait"></strong> min</p>
+        <button class="wk-btn-lime wk-receipt-go" id="wkRestart" type="button">nouvelle commande</button>
+    </div>
+</div>
+
+<script type="module" src="js/borne.js"></script>
+</body>
+</html>
